@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Знакомка</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+            background: #f5f0fa;
+        }
+        h1 {
+            color: #2d1b3d;
+            font-size: 3rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        td {
+            border: 2px solid #ddd;
+            padding: 10px;
+            height: 80px;
+        }
+        textarea {
+            width: 100%;
+            height: 100%;
+            border: none;
+            resize: none;
+            font-size: 16px;
+            padding: 8px;
+            box-sizing: border-box;
+            font-family: inherit;
+            background: transparent;
+        }
+        textarea:focus {
+            outline: 2px solid #a07bc0;
+            border-radius: 8px;
+        }
+        button {
+            padding: 15px 50px;
+            font-size: 18px;
+            background: #2d1b3d;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #4d2f66;
+            transform: scale(1.02);
+        }
+        #msg {
+            margin-top: 15px;
+            color: #2d1b3d;
+            font-weight: bold;
+            min-height: 30px;
+        }
+    </style>
+</head>
+<body>
+    <h1>✨ Знакомка</h1>
+    <table>
+        <tr>
+            <td><textarea data-cell="0,0" placeholder="Введите текст..."></textarea></td>
+            <td><textarea data-cell="0,1" placeholder="Введите текст..."></textarea></td>
+            <td><textarea data-cell="0,2" placeholder="Введите текст..."></textarea></td>
+        </tr>
+        <tr>
+            <td><textarea data-cell="1,0" placeholder="Введите текст..."></textarea></td>
+            <td><textarea data-cell="1,1" placeholder="Введите текст..."></textarea></td>
+            <td><textarea data-cell="1,2" placeholder="Введите текст..."></textarea></td>
+        </tr>
+        <tr>
+            <td><textarea data-cell="2,0" placeholder="Введите текст..."></textarea></td>
+            <td><textarea data-cell="2,1" placeholder="Введите текст..."></textarea></td>
+            <td><textarea data-cell="2,2" placeholder="Введите текст..."></textarea></td>
+        </tr>
+    </table>
+    <button onclick="saveData()">💾 Сохранить</button>
+    <div id="msg"></div>
+
+    <script>
+        const STORAGE_KEY = 'znakomka_data';
+        const textareas = document.querySelectorAll('textarea');
+
+        // Загрузка сохранённых данных
+        function loadData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    textareas.forEach(ta => {
+                        const key = ta.dataset.cell;
+                        if (data[key] !== undefined) {
+                            ta.value = data[key];
+                        }
+                    });
+                } catch (e) {
+                    console.log('Ошибка загрузки');
+                }
+            }
+        }
+
+        // Сохранение данных
+        function saveData() {
+            const data = {};
+            textareas.forEach(ta => {
+                data[ta.dataset.cell] = ta.value;
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            const msg = document.getElementById('msg');
+            msg.textContent = '✅ Сохранено успешно!';
+            msg.style.color = 'green';
+            setTimeout(() => {
+                msg.textContent = '';
+            }, 2000);
+        }
+
+        // Автосохранение при изменении
+        textareas.forEach(ta => {
+            ta.addEventListener('input', () => {
+                saveData();
+            });
+        });
+
+        // Загружаем данные при открытии страницы
+        loadData();
+    </script>
+</body>
+</html>
